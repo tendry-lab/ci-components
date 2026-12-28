@@ -17,16 +17,24 @@ inputs:
     description: "Project configuration path"
     required: true
     default: ".env/esp32_build_configuration"
+  IDF_TARGET:
+    description: "Chip to build for, e.g. esp32s3. If empty, it's taken from sdkconfig.defaults"
+    required: false
+    default: ""
 runs:
   using: "composite"
   steps:
     - name: esp32 build project
       shell: bash
+      env:
+        # Read by ESP-IDF, has priority over CONFIG_IDF_TARGET in sdkconfig.defaults.
+        IDF_TARGET: ${{ inputs.IDF_TARGET }}
       run: |
         echo "Using IDF Path: ${{ inputs.IDF_PATH }}"
         echo "Using Project Path: ${{ inputs.PROJECT_PATH }}"
         echo "Using ccache Configuration Path: ${{ inputs.CONFIGURATION_PATH_CCACHE }}"
         echo "Using Project Configuration Path: ${{ inputs.CONFIGURATION_PATH_PROJECT }}"
+        echo "Using IDF Target: ${IDF_TARGET:-from sdkconfig.defaults}"
 
         source "${{ inputs.CONFIGURATION_PATH_CCACHE }}"
         source "${{ inputs.IDF_PATH }}/export.sh"
